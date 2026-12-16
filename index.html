@@ -161,6 +161,18 @@
     font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none;
   }
   .toast.show { opacity: 1; }
+  .role-bar {
+    display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+  }
+  .role-btn {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: white; cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .role-btn.active { background: var(--purple); color: white; border-color: var(--purple); }
+  .tg-panel { margin-top: 20px; }
+  .tg-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .tg-row:last-child { border-bottom: none; }
+  .perm-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -205,6 +217,15 @@
         <input class="search" placeholder="Search deals, contacts...">
         <button class="btn-primary" onclick="showToast('New deal form would open')">+ New deal</button>
       </div>
+    </div>
+
+    <div class="role-bar">
+      <span style="font-size:13px;color:var(--muted);margin-right:4px;">View as:</span>
+      <button class="role-btn active" data-role="gm" onclick="setRole('gm', this)">GM</button>
+      <button class="role-btn" data-role="sales" onclick="setRole('sales', this)">Sales</button>
+      <button class="role-btn" data-role="procurement" onclick="setRole('procurement', this)">Procurement</button>
+      <button class="role-btn" data-role="finance" onclick="setRole('finance', this)">Finance</button>
+      <button class="role-btn" data-role="delivery" onclick="setRole('delivery', this)">Delivery</button>
     </div>
 
     <div class="kpis">
@@ -336,6 +357,18 @@
         <button class="btn-primary" style="width:100%; margin-top:12px; background:white; color:var(--purple); border:1px solid var(--border);" onclick="showToast('Posted to Telegram team group')">✈ Post to Telegram team group</button>
       </div>
     </div>
+
+    <div class="panel tg-panel">
+      <div class="panel-header">
+        <div class="panel-title">✈ Telegram tracking by team</div>
+      </div>
+      <div class="tg-row"><span>Sales</span><span>Customer group chats · quote expiry alerts</span></div>
+      <div class="tg-row"><span>Procurement</span><span>Sample due · PO not issued · QC pending</span></div>
+      <div class="tg-row"><span>Delivery</span><span>Delivery today · partner updates</span></div>
+      <div class="tg-row"><span>Finance</span><span>Invoice overdue · payment received</span></div>
+      <div class="tg-row"><span>GM</span><span>All team alerts + daily 8:00 summary</span></div>
+      <div class="perm-note" id="perm-note">GM sees every screen and all Telegram alerts.</div>
+    </div>
   </main>
 </div>
 
@@ -355,6 +388,19 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2200);
+}
+const rolePerms = {
+  gm: 'GM sees every screen and all Telegram alerts.',
+  sales: 'Sales: Dashboard, Tracker, Deals, Customers, Chat, Reports. Gets quote & customer alerts.',
+  procurement: 'Procurement: Dashboard, Tracker, Deals, Vendors, Chat. Gets sample, PO, and QC alerts.',
+  finance: 'Finance: Dashboard, Tracker, Deals, Finance, Reports, Customers, Vendors, Chat. Gets invoice alerts.',
+  delivery: 'Delivery: Dashboard, Tracker, Delivery, Partners, Chat. Gets delivery alerts.'
+};
+function setRole(role, btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('perm-note').textContent = rolePerms[role];
+  showToast('Viewing as ' + role.toUpperCase());
 }
 function filterStage(n) {
   document.querySelectorAll('.stage').forEach((s, i) => {
