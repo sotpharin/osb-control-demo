@@ -1,413 +1,153 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OSB Control – Demo</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4B1C71">
+<title>OSB control — Option 1 · Operations sidebar</title>
 <style>
-  :root {
-    --purple: #5B2C8A;
-    --purple-dark: #4A2370;
-    --purple-light: #7B4BB8;
-    --bg: #F8F6FB;
-    --card: #FFFFFF;
-    --text: #24343C;
-    --muted: #6B7280;
-    --green: #10B981;
-    --red: #EF4444;
-    --amber: #F59E0B;
-    --border: #E5E7EB;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  .app { display: flex; min-height: 100vh; }
-  .sidebar {
-    width: 240px;
-    background: var(--purple);
-    color: white;
-    padding: 20px 0;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 20px 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    margin-bottom: 16px;
-  }
-  .logo-icon {
-    width: 36px; height: 36px;
-    background: white;
-    color: var(--purple);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 14px;
-  }
-  .logo-text { font-weight: 600; font-size: 15px; }
-  .logo-sub { font-size: 11px; opacity: 0.7; }
-  .nav-section { padding: 8px 16px 4px; font-size: 11px; opacity: 0.6; letter-spacing: 0.5px; }
-  .nav-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 20px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background 0.15s;
-  }
-  .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.12); }
-  .nav-item.active { border-radius: 8px; margin: 0 8px; padding-left: 12px; background: white; color: var(--purple); }
-  .main { flex: 1; padding: 24px 32px; overflow-x: hidden; }
-  .topbar {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
-  }
-  .greeting h1 { font-size: 28px; font-weight: 700; }
-  .greeting .date { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .badge {
-    background: #FEF3C7; color: #92400E; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;
-  }
-  .top-actions { display: flex; gap: 12px; align-items: center; }
-  .search {
-    background: white; border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 14px; width: 260px; font-size: 14px;
-  }
-  .btn-primary {
-    background: var(--purple); color: white; border: none; border-radius: 8px;
-    padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 14px;
-  }
-  .btn-primary:hover { background: var(--purple-dark); }
-  .kpis {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;
-  }
-  .kpi {
-    background: var(--card); border-radius: 12px; padding: 18px 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  .kpi-label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
-  .kpi-value { font-size: 28px; font-weight: 700; }
-  .kpi-sub { font-size: 13px; margin-top: 4px; font-weight: 500; }
-  .kpi-sub.green { color: var(--green); }
-  .kpi-sub.red { color: var(--red); }
-  .stages {
-    display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; margin-bottom: 28px;
-  }
-  .stage {
-    background: var(--card); border-radius: 12px; padding: 14px 10px; text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-  .stage:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  .stage.active { background: var(--purple); color: white; }
-  .stage .num { font-size: 22px; font-weight: 700; }
-  .stage .name { font-size: 12px; margin-top: 2px; font-weight: 600; }
-  .stage .team { font-size: 11px; opacity: 0.7; margin-top: 2px; }
-  .stage .idx { position: absolute; top: 6px; right: 8px; font-size: 11px; opacity: 0.5; }
-  .bottom-grid {
-    display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px;
-  }
-  .panel {
-    background: var(--card); border-radius: 12px; padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  .panel-header {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
-  }
-  .panel-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .view-all { color: var(--purple); font-size: 13px; font-weight: 600; cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; color: var(--muted); font-size: 11px; font-weight: 600; padding: 8px 0; letter-spacing: 0.5px; }
-  td { padding: 12px 0; border-top: 1px solid var(--border); }
-  .stage-pill {
-    display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
-    background: #EDE9FE; color: var(--purple);
-  }
-  .alert-item {
-    display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
-  }
-  .alert-item:last-child { border-bottom: none; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
-  .dot.red { background: var(--red); }
-  .dot.amber { background: var(--amber); }
-  .alert-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .alert-tag { float: right; font-size: 11px; color: var(--muted); font-weight: 600; }
-  .mobile-nav { display: none; }
-  @media (max-width: 1100px) {
-    .stages { grid-template-columns: repeat(5, 1fr); }
-    .kpis { grid-template-columns: repeat(2, 1fr); }
-    .bottom-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 800px) {
-    .sidebar { display: none; }
-    .main { padding: 16px; }
-    .stages { grid-template-columns: repeat(3, 1fr); }
-    .mobile-nav {
-      display: flex; position: fixed; bottom: 0; left: 0; right: 0;
-      background: white; border-top: 1px solid var(--border);
-      justify-content: space-around; padding: 8px 0 12px; z-index: 10;
-    }
-    .mobile-nav div { text-align: center; font-size: 11px; color: var(--muted); }
-    .mobile-nav .active { color: var(--purple); font-weight: 600; }
-  }
-  .toast {
-    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-    background: var(--purple); color: white; padding: 10px 20px; border-radius: 8px;
-    font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-  .role-bar {
-    display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
-  }
-  .role-btn {
-    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
-    background: white; cursor: pointer; font-size: 13px; font-weight: 500;
-  }
-  .role-btn.active { background: var(--purple); color: white; border-color: var(--purple); }
-  .tg-panel { margin-top: 20px; }
-  .tg-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-  .tg-row:last-child { border-bottom: none; }
-  .perm-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+:root{--brand:#4B1C71;--brand2:#6A2E9C;--brand-50:#F4EEFA;--brand-100:#E7DBF3;--ink:#1D1527;--mute:#6B6378;--line:#E8E3EE;--bg:#F7F5FA;--card:#fff;--bad:#D23B3B;--warn:#E8890C;--soon:#D9B200;--ok:#1F9D6B;--r:14px;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#4B1C71,#3A1458);color:#EADCF7;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}.logo{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.3px}
+.brand b{font-size:16px;color:#fff;display:block}.brand small{font-size:11.5px;opacity:.7}
+.side nav{display:flex;flex-direction:column;gap:2px}.side nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:500}
+.side nav a:hover{background:#ffffff14}.side nav a.on{background:#fff;color:var(--brand);font-weight:600}
+.side .sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:10px 12px 4px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:#ffffff12}.av{width:34px;height:34px;border-radius:50%;background:#C9A8E8;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.me b{color:#fff;display:block;font-size:13.5px}.me small{opacity:.75;font-size:12px}
+main{padding:22px 30px 40px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.top h1{font-size:24px;letter-spacing:-.4px}.top .sub{color:var(--mute);font-size:13px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:300px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--brand);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:13.5px}
+.btn.g{background:#fff;color:var(--brand);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 3px #0000000a}
+.kpi small{color:var(--mute);font-size:12.5px}.kpi b{display:block;font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}
+.kpi .up{color:var(--ok);font-size:12.5px;font-weight:600}.kpi .down{color:var(--bad);font-size:12.5px;font-weight:600}
+.stages{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-bottom:20px}
+.st{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;position:relative;cursor:pointer;box-shadow:0 1px 3px #0000000a}
+.st.on{background:var(--brand);color:#fff}.st .n{font-size:20px;font-weight:700}.st .nm{font-size:11.5px;font-weight:600;margin-top:2px}.st .tm{font-size:10.5px;opacity:.65}
+.st .i{position:absolute;top:6px;right:8px;font-size:10px;opacity:.45}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 1px 3px #0000000a}
+.card h2{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card h2 a{margin-left:auto;color:var(--brand);font-size:12.5px;font-weight:600;text-decoration:none}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:600;background:var(--brand-50);color:var(--brand)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.b{background:var(--bad)}.dot.o{background:var(--warn)}.dot.w{background:var(--soon)}
+al{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}.al:last-child{border:0}
+al small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.tm{font-size:10.5px;color:var(--mute);font-weight:600;margin-left:auto}
+.perm table{width:100%;border-collapse:collapse;font-size:13px}
+.perm th,.perm td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.perm th{color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.04em}
+.y{color:var(--ok);font-weight:600}.see{color:var(--brand)}.no{color:#bbb}
+.bottom{display:none}
+@media(max-width:1100px){.stages{grid-template-columns:repeat(5,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:800px){.side{display:none}.app{grid-template-columns:1fr}main{padding:16px 16px 80px}.search{width:auto;flex:1}.stages{grid-template-columns:repeat(3,1fr)}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 0 14px;z-index:10}.bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);text-decoration:none}.bottom a.on{color:var(--brand);font-weight:600}}
 </style>
-</head>
-<body>
+</head><body>
+<svg style="display:none"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-deals" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></symbol>
+<symbol id="i-contacts" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5"/></symbol>
+<symbol id="i-docs" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></symbol>
+<symbol id="i-rep" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></symbol>
+<symbol id="i-audit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 21h14"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+</defs></svg>
 <div class="app">
-  <aside class="sidebar">
-    <div class="logo">
-      <div class="logo-icon">OSB</div>
-      <div>
-        <div class="logo-text">OSB control</div>
-        <div class="logo-sub">Sales operations</div>
-      </div>
-    </div>
-    <div class="nav-section">WORK</div>
-    <div class="nav-item active">▦ Dashboard</div>
-    <div class="nav-item">▤ Deals</div>
-    <div class="nav-item">👤 Contacts</div>
-    <div class="nav-item">📄 Documents</div>
-    <div class="nav-item">💬 Chat</div>
-    <div class="nav-section">MANAGE</div>
-    <div class="nav-item">📊 Reports</div>
-    <div class="nav-item">🕒 Audit log</div>
-    <div class="nav-item">💾 Backup</div>
-    <div class="nav-item">⚙ Settings</div>
-    <div style="margin-top:auto; padding:16px 20px;">
-      <div style="background:rgba(255,255,255,0.1); border-radius:8px; padding:10px; display:flex; align-items:center; gap:10px;">
-        <div style="width:32px;height:32px;background:white;color:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">GM</div>
-        <div>
-          <div style="font-size:13px;font-weight:600;">General manager</div>
-          <div style="font-size:11px;opacity:0.7;">GM team</div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div class="greeting">
-        <h1>Good morning</h1>
-        <div class="date">Wednesday 16 December · <span class="badge">Sample data</span></div>
-      </div>
-      <div class="top-actions">
-        <input class="search" placeholder="Search deals, contacts...">
-        <button class="btn-primary" onclick="showToast('New deal form would open')">+ New deal</button>
-      </div>
-    </div>
-
-    <div class="role-bar">
-      <span style="font-size:13px;color:var(--muted);margin-right:4px;">View as:</span>
-      <button class="role-btn active" data-role="gm" onclick="setRole('gm', this)">GM</button>
-      <button class="role-btn" data-role="sales" onclick="setRole('sales', this)">Sales</button>
-      <button class="role-btn" data-role="procurement" onclick="setRole('procurement', this)">Procurement</button>
-      <button class="role-btn" data-role="finance" onclick="setRole('finance', this)">Finance</button>
-      <button class="role-btn" data-role="delivery" onclick="setRole('delivery', this)">Delivery</button>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi">
-        <div class="kpi-label">Open deals</div>
-        <div class="kpi-value">29</div>
-        <div class="kpi-sub green">+4 this week</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Pipeline value</div>
-        <div class="kpi-value">$184,200</div>
-        <div class="kpi-sub green">+12% vs last month</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Unpaid balance</div>
-        <div class="kpi-value">$26,750</div>
-        <div class="kpi-sub red">2 invoices overdue</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Margin this month</div>
-        <div class="kpi-value">$18,940</div>
-        <div class="kpi-sub green">22.4% avg</div>
-      </div>
-    </div>
-
-    <div class="stages">
-      <div class="stage" onclick="filterStage(1)"><div class="idx">1</div><div class="num">4</div><div class="name">Inquiry</div><div class="team">Sales</div></div>
-      <div class="stage active" onclick="filterStage(2)"><div class="idx">2</div><div class="num">6</div><div class="name">Quotation</div><div class="team">Sales</div></div>
-      <div class="stage" onclick="filterStage(3)"><div class="idx">3</div><div class="num">3</div><div class="name">Sample goods</div><div class="team">Procurement</div></div>
-      <div class="stage" onclick="filterStage(4)"><div class="idx">4</div><div class="num">2</div><div class="name">Agreement</div><div class="team">GM</div></div>
-      <div class="stage" onclick="filterStage(5)"><div class="idx">5</div><div class="num">5</div><div class="name">PO to vendor</div><div class="team">Procurement</div></div>
-      <div class="stage" onclick="filterStage(6)"><div class="idx">6</div><div class="num">2</div><div class="name">QC & packaging</div><div class="team">Procurement</div></div>
-      <div class="stage" onclick="filterStage(7)"><div class="idx">7</div><div class="num">3</div><div class="name">Delivery</div><div class="team">Delivery</div></div>
-      <div class="stage" onclick="filterStage(8)"><div class="idx">8</div><div class="num">4</div><div class="name">Invoice</div><div class="team">Finance</div></div>
-      <div class="stage" onclick="filterStage(9)"><div class="idx">9</div><div class="num">7</div><div class="name">Paid</div><div class="team">Finance</div></div>
-    </div>
-
-    <div class="bottom-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">📦 Deals needing action</div>
-          <div class="view-all" onclick="showToast('View all deals')">View all</div>
-        </div>
-        <table>
-          <thead>
-            <tr><th>DEAL</th><th>STAGE</th><th>NEXT STEP</th><th>VALUE</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Contoso Hotel</strong><br><span style="color:var(--muted);font-size:12px;">D-1042 · Dara S.</span></td>
-              <td><span class="stage-pill">2 · Quotation</span></td>
-              <td><span style="color:var(--amber);">●</span> Quote expires in 2 days</td>
-              <td><strong>$12,480</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Fabrikam Foods</strong><br><span style="color:var(--muted);font-size:12px;">D-1039 · Vanna K.</span></td>
-              <td><span class="stage-pill">5 · PO to vendor</span></td>
-              <td><span style="color:var(--red);">●</span> PO not issued</td>
-              <td><strong>$8,920</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Northwind Traders</strong><br><span style="color:var(--muted);font-size:12px;">D-1037 · Dara S.</span></td>
-              <td><span class="stage-pill">7 · Delivery</span></td>
-              <td><span style="color:var(--amber);">●</span> Delivery today</td>
-              <td><strong>$21,300</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Tailspin Retail</strong><br><span style="color:var(--muted);font-size:12px;">D-1033 · Sophea M.</span></td>
-              <td><span class="stage-pill">8 · Invoice</span></td>
-              <td><span style="color:var(--red);">●</span> Invoice overdue 4 days</td>
-              <td><strong>$5,640</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Adatum Clinic</strong><br><span style="color:var(--muted);font-size:12px;">D-1031 · Vanna K.</span></td>
-              <td><span class="stage-pill">3 · Sample goods</span></td>
-              <td><span style="color:var(--amber);">●</span> Samples due tomorrow</td>
-              <td><strong>$3,150</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Litware School</strong><br><span style="color:var(--muted);font-size:12px;">D-1028 · Sophea M.</span></td>
-              <td><span class="stage-pill">6 · QC & packaging</span></td>
-              <td><span style="color:var(--amber);">●</span> QC pending</td>
-              <td><strong>$9,870</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">🔔 Today's team alerts</div>
-          <div class="view-all" onclick="showToast('Alerts posted to Telegram team group')">Send now</div>
-        </div>
-        <div class="alert-item">
-          <div class="dot red"></div>
-          <div style="flex:1;">
-            <div>Tailspin Retail invoice overdue <span class="alert-tag">FINANCE</span></div>
-            <div class="alert-meta">Balance $5,640 · 4 days late</div>
-          </div>
-        </div>
-        <div class="alert-item">
-          <div class="dot red"></div>
-          <div style="flex:1;">
-            <div>Fabrikam Foods PO not issued <span class="alert-tag">PROCUREMENT</span></div>
-            <div class="alert-meta">Agreement approved 2 days ago</div>
-          </div>
-        </div>
-        <div class="alert-item">
-          <div class="dot amber"></div>
-          <div style="flex:1;">
-            <div>Northwind Traders delivery <span class="alert-tag">DELIVERY</span></div>
-            <div class="alert-meta">Due today · 3 pallets</div>
-          </div>
-        </div>
-        <div class="alert-item">
-          <div class="dot amber"></div>
-          <div style="flex:1;">
-            <div>Contoso Hotel quote expiring <span class="alert-tag">SALES</span></div>
-            <div class="alert-meta">Valid until 18 Dec</div>
-          </div>
-        </div>
-        <div class="alert-item">
-          <div class="dot amber"></div>
-          <div style="flex:1;">
-            <div>Adatum Clinic samples <span class="alert-tag">PROCUREMENT</span></div>
-            <div class="alert-meta">Due tomorrow</div>
-          </div>
-        </div>
-        <button class="btn-primary" style="width:100%; margin-top:12px; background:white; color:var(--purple); border:1px solid var(--border);" onclick="showToast('Posted to Telegram team group')">✈ Post to Telegram team group</button>
-      </div>
-    </div>
-
-    <div class="panel tg-panel">
-      <div class="panel-header">
-        <div class="panel-title">✈ Telegram tracking by team</div>
-      </div>
-      <div class="tg-row"><span>Sales</span><span>Customer group chats · quote expiry alerts</span></div>
-      <div class="tg-row"><span>Procurement</span><span>Sample due · PO not issued · QC pending</span></div>
-      <div class="tg-row"><span>Delivery</span><span>Delivery today · partner updates</span></div>
-      <div class="tg-row"><span>Finance</span><span>Invoice overdue · payment received</span></div>
-      <div class="tg-row"><span>GM</span><span>All team alerts + daily 8:00 summary</span></div>
-      <div class="perm-note" id="perm-note">GM sees every screen and all Telegram alerts.</div>
-    </div>
-  </main>
+<aside class="side">
+<div class="brand"><div class="logo">OSB</div><div><b>OSB control</b><small>Sales operations</small></div></div>
+<div class="sec">WORK</div>
+<nav>
+<a href="#" class="on"><svg class="ic"><use href="#i-dash"/></svg>Dashboard</a>
+<a href="#"><svg class="ic"><use href="#i-deals"/></svg>Deals</a>
+<a href="#"><svg class="ic"><use href="#i-contacts"/></svg>Contacts</a>
+<a href="#"><svg class="ic"><use href="#i-docs"/></svg>Documents</a>
+<a href="#"><svg class="ic"><use href="#i-chat"/></svg>Chat</a>
+</nav>
+<div class="sec">MANAGE</div>
+<nav>
+<a href="#"><svg class="ic"><use href="#i-rep"/></svg>Reports</a>
+<a href="#"><svg class="ic"><use href="#i-audit"/></svg>Audit log</a>
+<a href="#"><svg class="ic"><use href="#i-back"/></svg>Backup</a>
+<a href="#"><svg class="ic"><use href="#i-set"/></svg>Settings</a>
+</nav>
+<div class="me"><div class="av">GM</div><div><b>General manager</b><small>GM team</small></div></div>
+</aside>
+<main>
+<div class="top">
+<div><h1>Good morning</h1><div class="sub">Wednesday 16 December · <span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500">Sample data</span></div></div>
+<div class="search"><svg class="ic"><use href="#i-search"/></svg>Search deals, contacts...</div>
+<button class="btn"><svg class="ic"><use href="#i-plus"/></svg>New deal</button>
 </div>
-
-<div class="mobile-nav">
-  <div class="active">▦<br>Home</div>
-  <div>▤<br>Deals</div>
-  <div>👤<br>Contacts</div>
-  <div>💬<br>Chat</div>
-  <div>⋯<br>More</div>
+<div class="kpis">
+<div class="kpi"><small>Open deals</small><b>29</b><span class="up">+4 this week</span></div>
+<div class="kpi"><small>Pipeline value</small><b>$184,200</b><span class="up">+12% vs last month</span></div>
+<div class="kpi"><small>Unpaid balance</small><b>$26,750</b><span class="down">2 invoices overdue</span></div>
+<div class="kpi"><small>Margin this month</small><b>$18,940</b><span class="up">22.4% avg</span></div>
 </div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
-const rolePerms = {
-  gm: 'GM sees every screen and all Telegram alerts.',
-  sales: 'Sales: Dashboard, Tracker, Deals, Customers, Chat, Reports. Gets quote & customer alerts.',
-  procurement: 'Procurement: Dashboard, Tracker, Deals, Vendors, Chat. Gets sample, PO, and QC alerts.',
-  finance: 'Finance: Dashboard, Tracker, Deals, Finance, Reports, Customers, Vendors, Chat. Gets invoice alerts.',
-  delivery: 'Delivery: Dashboard, Tracker, Delivery, Partners, Chat. Gets delivery alerts.'
-};
-function setRole(role, btn) {
-  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('perm-note').textContent = rolePerms[role];
-  showToast('Viewing as ' + role.toUpperCase());
-}
-function filterStage(n) {
-  document.querySelectorAll('.stage').forEach((s, i) => {
-    s.classList.toggle('active', i + 1 === n);
-  });
-  showToast('Filtered to stage ' + n);
-}
-</script>
-</body>
-</html>
+<div class="stages">
+<div class="st"><span class="i">1</span><div class="n">4</div><div class="nm">Inquiry</div><div class="tm">Sales</div></div>
+<div class="st on"><span class="i">2</span><div class="n">6</div><div class="nm">Quotation</div><div class="tm">Sales</div></div>
+<div class="st"><span class="i">3</span><div class="n">3</div><div class="nm">Sample goods</div><div class="tm">Procurement</div></div>
+<div class="st"><span class="i">4</span><div class="n">2</div><div class="nm">Agreement</div><div class="tm">GM</div></div>
+<div class="st"><span class="i">5</span><div class="n">5</div><div class="nm">PO to vendor</div><div class="tm">Procurement</div></div>
+<div class="st"><span class="i">6</span><div class="n">2</div><div class="nm">QC & packaging</div><div class="tm">Procurement</div></div>
+<div class="st"><span class="i">7</span><div class="n">3</div><div class="nm">Delivery</div><div class="tm">Delivery</div></div>
+<div class="st"><span class="i">8</span><div class="n">4</div><div class="nm">Invoice</div><div class="tm">Finance</div></div>
+<div class="st"><span class="i">9</span><div class="n">7</div><div class="nm">Paid</div><div class="tm">Finance</div></div>
+</div>
+<div class="grid">
+<section class="card">
+<h2><svg class="ic"><use href="#i-box"/></svg>Deals needing action<a href="#" class="r">View all</a></h2>
+<table style="width:100%;border-collapse:collapse;font-size:13.5px">
+<thead><tr style="color:var(--mute);font-size:11px;text-align:left"><th style="padding:6px 0">DEAL</th><th>STAGE</th><th>NEXT STEP</th><th>VALUE</th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Contoso Hotel</b><br><span style="color:var(--mute);font-size:12px">D-1042 · Dara S.</span></td><td><span class="pill">2 · Quotation</span></td><td><span class="dot w"></span> Quote expires in 2 days</td><td><b>$12,480</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Fabrikam Foods</b><br><span style="color:var(--mute);font-size:12px">D-1039 · Vanna K.</span></td><td><span class="pill">5 · PO to vendor</span></td><td><span class="dot b"></span> PO not issued</td><td><b>$8,920</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Northwind Traders</b><br><span style="color:var(--mute);font-size:12px">D-1037 · Dara S.</span></td><td><span class="pill">7 · Delivery</span></td><td><span class="dot o"></span> Delivery today</td><td><b>$21,300</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Tailspin Retail</b><br><span style="color:var(--mute);font-size:12px">D-1033 · Sophea M.</span></td><td><span class="pill">8 · Invoice</span></td><td><span class="dot b"></span> Invoice overdue 4 days</td><td><b>$5,640</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Adatum Clinic</b><br><span style="color:var(--mute);font-size:12px">D-1031 · Vanna K.</span></td><td><span class="pill">3 · Sample goods</span></td><td><span class="dot o"></span> Samples due tomorrow</td><td><b>$3,150</b></td></tr>
+<tr style="border-top:1px solid var(--line)"><td style="padding:12px 0"><b>Litware School</b><br><span style="color:var(--mute);font-size:12px">D-1028 · Sophea M.</span></td><td><span class="pill">6 · QC & packaging</span></td><td><span class="dot o"></span> QC pending</td><td><b>$9,870</b></td></tr>
+</tbody></table>
+</section>
+<section class="card">
+<h2><svg class="ic"><use href="#i-bell"/></svg>Today's team alerts<a href="#" class="r">Send now</a></h2>
+<div class="al"><span class="dot b" style="margin-top:6px"></span><div><b>Tailspin Retail invoice overdue</b><small>Balance $5,640 · 4 days late</small></div><span class="tm">Finance</span></div>
+<div class="al"><span class="dot b" style="margin-top:6px"></span><div><b>Fabrikam Foods PO not issued</b><small>Agreement approved 2 days ago</small></div><span class="tm">Procurement</span></div>
+<div class="al"><span class="dot o" style="margin-top:6px"></span><div><b>Northwind Traders delivery</b><small>Due today · 3 pallets</small></div><span class="tm">Delivery</span></div>
+<div class="al"><span class="dot w" style="margin-top:6px"></span><div><b>Contoso Hotel quote expiring</b><small>Valid until 18 Dec</small></div><span class="tm">Sales</span></div>
+<div class="al"><span class="dot w" style="margin-top:6px"></span><div><b>Adatum Clinic samples</b><small>Due tomorrow</small></div><span class="tm">Procurement</span></div>
+<button class="btn g" style="width:100%;margin-top:12px"><svg class="ic"><use href="#i-send"/></svg>Post to Telegram team group</button>
+</section>
+</div>
+<section class="card perm" style="margin-top:16px">
+<h2><svg class="ic"><use href="#i-lock"/></svg>What each team can see<a href="#" class="r">Manage accounts</a></h2>
+<div style="overflow-x:auto">
+<table><thead><tr><th>Data</th><th>GM</th><th>Sales</th><th>Procurement</th><th>Delivery</th><th>Finance</th></tr></thead>
+<tbody>
+<tr><td>Selling prices</td><td class="y">Edit</td><td class="y">Edit</td><td class="no">—</td><td class="no">—</td><td class="see">See</td></tr>
+<tr><td>Costs (vendor prices)</td><td class="y">Edit</td><td class="no">—</td><td class="y">Edit</td><td class="no">—</td><td class="see">See</td></tr>
+<tr><td>Telegram customer chats</td><td class="see">See</td><td class="see">See</td><td class="no">—</td><td class="no">—</td><td class="see">See</td></tr>
+<tr><td>Reports</td><td class="see">See</td><td class="see">See</td><td class="no">—</td><td class="no">—</td><td class="see">See</td></tr>
+<tr><td>Accounts, settings, backup, audit</td><td class="y">Manage</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+</tbody></table></div>
+</section>
+</main>
+</div>
+<nav class="bottom">
+<a href="#" class="on"><svg class="ic"><use href="#i-dash"/></svg>Home</a>
+<a href="#"><svg class="ic"><use href="#i-deals"/></svg>Deals</a>
+<a href="#"><svg class="ic"><use href="#i-contacts"/></svg>Contacts</a>
+<a href="#"><svg class="ic"><use href="#i-chat"/></svg>Chat</a>
+<a href="#"><svg class="ic"><use href="#i-more"/></svg>More</a>
+</nav>
+</body></html>
