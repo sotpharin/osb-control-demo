@@ -42,6 +42,13 @@ al small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 .bottom{display:none}
 @media(max-width:1100px){.stages{grid-template-columns:repeat(5,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 @media(max-width:800px){.side{display:none}.app{grid-template-columns:1fr}main{padding:16px 16px 80px}.search{width:auto;flex:1}.stages{grid-template-columns:repeat(3,1fr)}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 0 14px;z-index:10}.bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);text-decoration:none}.bottom a.on{color:var(--brand);font-weight:600}}
+.role-bar{display:flex;gap:8px;align-items:center;margin:0 0 16px;flex-wrap:wrap}
+.role-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:500}
+.role-btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 20px;border-radius:10px;font-size:13.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+.st{cursor:pointer;transition:transform .15s}
+.st:hover{transform:translateY(-2px)}
 </style>
 </head><body>
 <svg style="display:none"><defs>
@@ -88,6 +95,14 @@ al small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 <div class="search"><svg class="ic"><use href="#i-search"/></svg>Search deals, contacts...</div>
 <button class="btn"><svg class="ic"><use href="#i-plus"/></svg>New deal</button>
 </div>
+<div class="role-bar">
+<span style="font-size:13px;color:var(--mute)">View as:</span>
+<button class="role-btn on" onclick="setRole('gm',this)">GM</button>
+<button class="role-btn" onclick="setRole('sales',this)">Sales</button>
+<button class="role-btn" onclick="setRole('procurement',this)">Procurement</button>
+<button class="role-btn" onclick="setRole('finance',this)">Finance</button>
+<button class="role-btn" onclick="setRole('delivery',this)">Delivery</button>
+</div>
 <div class="kpis">
 <div class="kpi"><small>Open deals</small><b>29</b><span class="up">+4 this week</span></div>
 <div class="kpi"><small>Pipeline value</small><b>$184,200</b><span class="up">+12% vs last month</span></div>
@@ -95,15 +110,15 @@ al small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 <div class="kpi"><small>Margin this month</small><b>$18,940</b><span class="up">22.4% avg</span></div>
 </div>
 <div class="stages">
-<div class="st"><span class="i">1</span><div class="n">4</div><div class="nm">Inquiry</div><div class="tm">Sales</div></div>
-<div class="st on"><span class="i">2</span><div class="n">6</div><div class="nm">Quotation</div><div class="tm">Sales</div></div>
-<div class="st"><span class="i">3</span><div class="n">3</div><div class="nm">Sample goods</div><div class="tm">Procurement</div></div>
-<div class="st"><span class="i">4</span><div class="n">2</div><div class="nm">Agreement</div><div class="tm">GM</div></div>
-<div class="st"><span class="i">5</span><div class="n">5</div><div class="nm">PO to vendor</div><div class="tm">Procurement</div></div>
-<div class="st"><span class="i">6</span><div class="n">2</div><div class="nm">QC & packaging</div><div class="tm">Procurement</div></div>
-<div class="st"><span class="i">7</span><div class="n">3</div><div class="nm">Delivery</div><div class="tm">Delivery</div></div>
-<div class="st"><span class="i">8</span><div class="n">4</div><div class="nm">Invoice</div><div class="tm">Finance</div></div>
-<div class="st"><span class="i">9</span><div class="n">7</div><div class="nm">Paid</div><div class="tm">Finance</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">1</span><div class="n">4</div><div class="nm">Inquiry</div><div class="tm">Sales</div></div>
+<div class="st on" onclick="filterStage(this)"><span class="i">2</span><div class="n">6</div><div class="nm">Quotation</div><div class="tm">Sales</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">3</span><div class="n">3</div><div class="nm">Sample goods</div><div class="tm">Procurement</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">4</span><div class="n">2</div><div class="nm">Agreement</div><div class="tm">GM</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">5</span><div class="n">5</div><div class="nm">PO to vendor</div><div class="tm">Procurement</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">6</span><div class="n">2</div><div class="nm">QC & packaging</div><div class="tm">Procurement</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">7</span><div class="n">3</div><div class="nm">Delivery</div><div class="tm">Delivery</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">8</span><div class="n">4</div><div class="nm">Invoice</div><div class="tm">Finance</div></div>
+<div class="st" onclick="filterStage(this)"><span class="i">9</span><div class="n">7</div><div class="nm">Paid</div><div class="tm">Finance</div></div>
 </div>
 <div class="grid">
 <section class="card">
@@ -150,4 +165,40 @@ al small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 <a href="#"><svg class="ic"><use href="#i-chat"/></svg>Chat</a>
 <a href="#"><svg class="ic"><use href="#i-more"/></svg>More</a>
 </nav>
+<div class="toast" id="toast"></div>
+<script>
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+const perms={
+  gm:'GM sees every screen and all Telegram alerts.',
+  sales:'Sales: Dashboard, Tracker, Deals, Customers, Chat, Reports. Quote & customer alerts.',
+  procurement:'Procurement: Dashboard, Tracker, Deals, Vendors, Chat. Sample, PO, QC alerts.',
+  finance:'Finance: Dashboard, Tracker, Deals, Finance, Reports, Customers, Vendors, Chat. Invoice alerts.',
+  delivery:'Delivery: Dashboard, Tracker, Delivery, Partners, Chat. Delivery alerts.'
+};
+function setRole(role,btn){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  showToast('Viewing as '+role.toUpperCase());
+  const note=document.querySelector('.perm');
+  if(note){
+    let p=note.querySelector('.perm-note');
+    if(!p){p=document.createElement('div');p.className='perm-note';p.style.cssText='font-size:12.5px;color:var(--mute);margin-top:10px';note.appendChild(p);}
+    p.textContent=perms[role];
+  }
+}
+function filterStage(el){
+  document.querySelectorAll('.st').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  const name=el.querySelector('.nm')?.textContent||'stage';
+  showToast('Filtered to '+name);
+}
+document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('click',()=>showToast(b.textContent.trim()+' (demo)'));
+});
+</script>
 </body></html>
