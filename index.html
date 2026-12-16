@@ -6,8 +6,8 @@
 <title>OSB Control – Demo</title>
 <style>
   :root {
-    --purple: #5B2C8A;
-    --purple-dark: #4A2370;
+    --purple: #4B1C71;
+    --purple-dark: #3A1458;
     --purple-light: #7B4BB8;
     --bg: #F8F6FB;
     --card: #FFFFFF;
@@ -335,6 +335,37 @@
         </div>
         <button class="btn-primary" style="width:100%; margin-top:12px; background:white; color:var(--purple); border:1px solid var(--border);" onclick="showToast('Posted to Telegram team group')">✈ Post to Telegram team group</button>
       </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-header">
+        <div class="panel-title">🔒 What each team can see</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="font-size:13px;">
+          <thead><tr><th>Data</th><th>GM</th><th>Sales</th><th>Procurement</th><th>Delivery</th><th>Finance</th></tr></thead>
+          <tbody>
+            <tr><td>Selling prices</td><td style="color:#1F9D6B;font-weight:600;">Edit</td><td style="color:#1F9D6B;font-weight:600;">Edit</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td><td style="color:var(--purple);">See</td></tr>
+            <tr><td>Costs (vendor prices)</td><td style="color:#1F9D6B;font-weight:600;">Edit</td><td style="color:#bbb;">—</td><td style="color:#1F9D6B;font-weight:600;">Edit</td><td style="color:#bbb;">—</td><td style="color:var(--purple);">See</td></tr>
+            <tr><td>Telegram customer chats</td><td style="color:var(--purple);">See</td><td style="color:var(--purple);">See</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td><td style="color:var(--purple);">See</td></tr>
+            <tr><td>Reports</td><td style="color:var(--purple);">See</td><td style="color:var(--purple);">See</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td><td style="color:var(--purple);">See</td></tr>
+            <tr><td>Accounts, settings, backup, audit</td><td style="color:#1F9D6B;font-weight:600;">Manage</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td><td style="color:#bbb;">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-header">
+        <div class="panel-title">✈ Telegram alerts by team</div>
+      </div>
+      <div style="font-size:13.5px;line-height:1.6;">
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Sales</strong> — quotation expires within 5 days or expired</div>
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Procurement</strong> — samples due within 2 days or late; PO not issued; vendor delivery late; QC/packaging not done</div>
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Delivery</strong> — delivery due today, tomorrow, or overdue</div>
+        <div style="padding:8px 0;"><strong>Finance</strong> — unpaid invoice due within 3 days or overdue (shows balance)</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;">Sent every morning at 8:00 (Asia/Phnom_Penh) or when GM taps Send. Red = late, orange = today, yellow = coming up.</div>
     </div>
   </main>
 </div>
